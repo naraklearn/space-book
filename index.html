@@ -1,0 +1,1259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SpaceBook NZ — Reserve Your Perfect Space</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700;9..144,800&family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: {
+          display: ['"Fraunces"', 'Georgia', 'serif'],
+          body: ['"DM Sans"', 'system-ui', 'sans-serif'],
+          mono: ['"DM Mono"', 'monospace'],
+        },
+        colors: {
+          forest: { DEFAULT: '#0a2416', light: '#143524', dark: '#061510' },
+          sage:   { DEFAULT: '#4a7c59', light: '#6ea87d', dark: '#2d5438' },
+          cream:  { DEFAULT: '#f5f0e8', light: '#faf8f4', dark: '#e8e0d0' },
+          lime:   { DEFAULT: '#c8f5a0', light: '#dcf9be', dark: '#a0e06e' },
+          rust:   { DEFAULT: '#d4522a', light: '#e06e48', dark: '#a83f1f' },
+          gold:   { DEFAULT: '#c9a84c', light: '#d9bc72', dark: '#9e7e2e' },
+        },
+      },
+    },
+  };
+</script>
+<style>
+  * , *::before, *::after { box-sizing: border-box; }
+  html { font-family: 'DM Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased; scroll-behavior: smooth; }
+  body { background-color: #f5f0e8; color: #0a2416; min-height: 100vh; margin: 0; }
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: #f5f0e8; }
+  ::-webkit-scrollbar-thumb { background: #4a7c59; border-radius: 4px; }
+
+  .font-display { font-family: 'Fraunces', Georgia, serif; }
+  .font-mono { font-family: 'DM Mono', monospace; }
+
+  .btn-primary { background:#0a2416; color:#c8f5a0; font-weight:600; padding:12px 24px; border-radius:12px; border:none; cursor:pointer; transition:all .2s; }
+  .btn-primary:hover { background:#143524; }
+  .btn-primary:active { transform:scale(.96); }
+  .btn-primary:disabled { opacity:.4; cursor:not-allowed; }
+
+  .card { background:#fff; border-radius:16px; border:1px solid #e8e0d0; box-shadow:0 1px 3px rgba(0,0,0,.05); transition:box-shadow .2s, border-color .2s, transform .2s; }
+  .card-hover:hover { box-shadow:0 10px 30px rgba(10,36,22,.10); border-color:rgba(74,124,89,.4); }
+
+  .input-field { width:100%; background:#f5f0e8; border:1px solid #e8e0d0; border-radius:12px; padding:12px 16px; color:#0a2416; font-weight:500; font-family:inherit; font-size:15px; transition:all .15s; }
+  .input-field:focus { outline:none; box-shadow:0 0 0 3px rgba(74,124,89,.25); border-color:#4a7c59; }
+  .input-field::placeholder { color:rgba(74,124,89,.45); }
+
+  .fade-up { animation: fadeUp .45s ease-out both; }
+  @keyframes fadeUp { from { opacity:0; transform:translateY(16px);} to { opacity:1; transform:translateY(0);} }
+  .slide-in { animation: slideIn .3s ease-out both; }
+  @keyframes slideIn { from { opacity:0; transform:translateX(40px);} to { opacity:1; transform:translateX(0);} }
+  .pop { animation: pop .4s cubic-bezier(.2,1.4,.5,1) both; }
+  @keyframes pop { from { transform:scale(0);} to { transform:scale(1);} }
+  .pulse-soft { animation: pulseSoft 2s ease-in-out infinite; }
+  @keyframes pulseSoft { 0%,100%{opacity:1;} 50%{opacity:.5;} }
+
+  .badge { display:inline-flex; align-items:center; gap:4px; padding:3px 10px; border-radius:9999px; font-size:11px; font-weight:600; }
+
+  .cal-day { position:relative; aspect-ratio:1; display:flex; flex-direction:column; align-items:center; justify-content:center; border-radius:12px; font-size:14px; font-weight:500; cursor:pointer; transition:all .15s; user-select:none; border:none; background:transparent; color:#0a2416; }
+  .cal-day-available:hover { background:#4a7c59; color:#fff; }
+  .cal-day-partial { background:rgba(200,245,160,.45); color:#0a2416; }
+  .cal-day-partial:hover { background:rgba(200,245,160,.7); }
+  .cal-day-full { background:#fef2f2; color:#f87171; cursor:not-allowed; text-decoration:line-through; }
+  .cal-day-closed { color:#cfc6b4; cursor:not-allowed; }
+  .cal-day-past { color:#cfc6b4; cursor:not-allowed; opacity:.4; }
+  .cal-day-selected { background:#0a2416; color:#c8f5a0; box-shadow:0 0 0 3px rgba(10,36,22,.25); }
+  .cal-day-today { box-shadow:0 0 0 2px #4a7c59; }
+
+  .slot { border:2px solid #e8e0d0; border-radius:12px; padding:10px 12px; cursor:pointer; transition:all .15s; text-align:left; background:#fff; }
+  .slot:hover { border-color:#4a7c59; background:rgba(74,124,89,.05); }
+  .slot-selected { border-color:#0a2416; background:#0a2416; color:#c8f5a0; }
+  .slot-booked { border-color:#fecaca; background:#fef2f2; color:#fca5a5; cursor:not-allowed; opacity:.6; text-decoration:line-through; }
+  .slot-past { border-color:#e8e0d0; background:#f5f0e8; color:#cfc6b4; cursor:not-allowed; opacity:.45; }
+
+  .amenity-tag { display:inline-flex; align-items:center; gap:6px; background:#f5f0e8; border:1px solid #e8e0d0; border-radius:8px; padding:5px 10px; font-size:12px; font-weight:500; color:#0a2416; white-space:nowrap; }
+
+  .toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%); background:#0a2416; color:#c8f5a0; padding:12px 22px; border-radius:12px; font-weight:600; font-size:14px; z-index:9999; box-shadow:0 12px 30px rgba(0,0,0,.25); animation: toastIn .25s ease-out; }
+  @keyframes toastIn { from{opacity:0; transform:translate(-50%,12px);} to{opacity:1; transform:translate(-50%,0);} }
+
+  .hide-scroll::-webkit-scrollbar { display:none; }
+  .hide-scroll { -ms-overflow-style:none; scrollbar-width:none; }
+  .line-clamp-2 { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+</style>
+</head>
+<body class="font-body">
+<div id="app"></div>
+<div id="toast-root"></div>
+
+<script>
+/* ════════════════════════════════════════════════════════════════
+   SPACEBOOK NZ — Standalone demo (ported from the MERN app)
+   All data, the dynamic pricing engine, availability, the 8-step
+   booking wizard and the admin dashboard run fully client-side.
+   ════════════════════════════════════════════════════════════════ */
+</script>
+<script>
+/* ─────────────────────────── DATA ─────────────────────────── */
+const REGIONS = [
+  { id:1,  name:'Auckland',           slug:'auckland',      description:"New Zealand's largest city and commercial hub" },
+  { id:2,  name:'Wellington',         slug:'wellington',    description:'The capital city, home to government and arts' },
+  { id:3,  name:'Canterbury',         slug:'canterbury',    description:"Christchurch and the South Island's gateway" },
+  { id:4,  name:'Waikato',            slug:'waikato',       description:'Hamilton and the lush heart of the North Island' },
+  { id:5,  name:'Bay of Plenty',      slug:'bay-of-plenty', description:'Tauranga and the sunny east coast' },
+  { id:6,  name:'Otago',              slug:'otago',         description:'Dunedin — culture, students and heritage' },
+  { id:7,  name:'Manawatū-Whanganui', slug:'manawatu',      description:'Palmerston North and surrounds' },
+  { id:8,  name:"Hawke's Bay",        slug:'hawkes-bay',    description:'Napier, Hastings and wine country' },
+  { id:9,  name:'Northland',          slug:'northland',     description:'Whangarei and the Far North' },
+  { id:10, name:'Taranaki',           slug:'taranaki',      description:'New Plymouth and the mountain' },
+  { id:11, name:'Nelson-Tasman',      slug:'nelson-tasman', description:'Nelson, Motueka and Abel Tasman' },
+  { id:12, name:'Southland',          slug:'southland',     description:'Invercargill and Fiordland gateway' },
+];
+
+const BUILDINGS = [
+  { id:1, regionId:1, name:'Grid AKL Britomart', suburb:'Britomart', address:'12 Commerce Street, Britomart, Auckland CBD 1010',
+    description:'Modern co-working hub steps from the Britomart train station and Auckland waterfront.',
+    phone:'+64 9 123 4567', email:'britomart@gridakl.co.nz',
+    amenities:['WiFi','Parking','Reception','Cafe','Bike Storage'], hours:'Mon–Thu 07:00–20:00 · Fri 07:00–18:00' },
+  { id:2, regionId:1, name:'Hive Ponsonby', suburb:'Ponsonby', address:'234 Ponsonby Road, Ponsonby, Auckland 1011',
+    description:"Creative workspace in the heart of Ponsonby, surrounded by Auckland's best cafés.",
+    phone:'+64 9 234 5678', email:'hello@hiveponsonby.co.nz',
+    amenities:['WiFi','Kitchen','Rooftop','Bike Storage'], hours:'Mon–Thu 08:00–19:00 · Fri 08:00–17:00' },
+  { id:3, regionId:1, name:'BizHub Albany', suburb:'Albany', address:'456 Don McKinnon Drive, Albany, Auckland 0632',
+    description:'Professional suburban co-working hub near Albany Expressway with ample parking.',
+    phone:'+64 9 345 6789', email:'info@bizhubalbany.co.nz',
+    amenities:['WiFi','Free Parking','Reception','Cafe','EV Charging'], hours:'Mon–Thu 07:00–18:00 · Fri 07:00–17:00' },
+  { id:4, regionId:2, name:'Catalyst Tory Street', suburb:'Te Aro', address:'150 Tory Street, Te Aro, Wellington 6011',
+    description:"Wellington's premier tech and innovation hub, steps from the vibrant Cuba Street.",
+    phone:'+64 4 456 7890', email:'hello@catalyst.net.nz',
+    amenities:['WiFi','Reception','Bike Storage','Kitchen','Standing Desks'], hours:'Mon–Thu 07:30–19:00 · Fri 07:30–17:00' },
+  { id:5, regionId:2, name:'Vivant Cuba Street', suburb:'Cuba Street', address:'89 Cuba Street, Te Aro, Wellington 6011',
+    description:"Boutique workspace with heritage character in Wellington's creative quarter.",
+    phone:'+64 4 567 8901', email:'hello@vivant.co.nz',
+    amenities:['WiFi','Kitchen','Rooftop','Print Room'], hours:'Mon–Thu 08:00–18:00 · Fri 08:00–17:00' },
+  { id:6, regionId:3, name:'Runway HQ Addington', suburb:'Addington', address:'1 Rimu Street, Addington, Christchurch 8011',
+    description:"Christchurch's innovation hub in a beautifully restored heritage building.",
+    phone:'+64 3 678 9012', email:'hi@runway.co.nz',
+    amenities:['WiFi','Parking','Reception','Cafe','Event Space'], hours:'Mon–Thu 07:00–18:00 · Fri 07:00–17:00' },
+  { id:7, regionId:4, name:'The Precinct Hamilton', suburb:'Hamilton CBD', address:'209 Victoria Street, Hamilton CBD 3204',
+    description:"Hamilton's landmark co-working space in the city centre, ideal for Waikato businesses.",
+    phone:'+64 7 789 0123', email:'info@theprecinct.co.nz',
+    amenities:['WiFi','Parking','Reception','Kitchen'], hours:'Mon–Thu 08:00–18:00 · Fri 08:00–17:00' },
+  { id:8, regionId:5, name:'Bay Hub Tauranga', suburb:'Tauranga CBD', address:'45 Grey Street, Tauranga CBD 3110',
+    description:"Tauranga's vibrant business hub with views of the harbour.",
+    phone:'+64 7 890 1234', email:'hello@bayhub.co.nz',
+    amenities:['WiFi','Parking','Kitchen','Event Space'], hours:'Mon–Thu 08:00–18:00 · Fri 08:00–17:00' },
+];
+
+// availability: array of 7 (Sun..Sat) {open,o,c}
+const AV5 = [0,1,2,3,4,5,6].map(d=>({ open: d>=1&&d<=5, o:'08:00', c:'18:00' }));
+const AV7 = [0,1,2,3,4,5,6].map(d=>({ open:true, o:'08:00', c:'20:00' }));
+
+const ROOMS = [
+  { id:1, buildingId:1, name:'Pohutukawa Suite', roomType:'boardroom', capacity:12, floor:3, areaSqm:45,
+    description:'Premium boardroom with panoramic city views and full AV setup.',
+    pricePerHour:85, priceHalfDay:280, priceFullDay:480, rating:4.9, featured:true, av:AV5,
+    amenities:['Projector','Video Conferencing','Whiteboard','Coffee Machine','Printer','HDMI','Air Con'] },
+  { id:2, buildingId:1, name:'Koru Meeting Room', roomType:'meeting', capacity:8, floor:2, areaSqm:30,
+    description:'Compact meeting room perfect for client discussions and team stand-ups.',
+    pricePerHour:60, priceHalfDay:200, priceFullDay:340, rating:4.8, featured:false, av:AV5,
+    amenities:['TV Screen','Whiteboard','Video Conferencing','Markers','HDMI'] },
+  { id:3, buildingId:1, name:'Innovation Lab', roomType:'tech', capacity:20, floor:4, areaSqm:80,
+    description:'Tech-equipped open space with whiteboards, desktops and 3D printing.',
+    pricePerHour:120, priceHalfDay:400, priceFullDay:680, rating:4.7, featured:true, av:AV7,
+    amenities:['Projector','Video Conferencing','Desktops','Whiteboard','3D Printer','Fast WiFi'] },
+  { id:4, buildingId:2, name:'The Studio', roomType:'creative', capacity:15, floor:1, areaSqm:60,
+    description:'Creative open-plan studio ideal for workshops and design sprints.',
+    pricePerHour:95, priceHalfDay:320, priceFullDay:540, rating:4.8, featured:false, av:AV5,
+    amenities:['Projector','Whiteboard','Kitchen','Coffee Machine','Natural Light'] },
+  { id:5, buildingId:3, name:'Albany Boardroom', roomType:'boardroom', capacity:10, floor:1, areaSqm:40,
+    description:'Fully equipped corporate boardroom with parking for all attendees.',
+    pricePerHour:75, priceHalfDay:250, priceFullDay:420, rating:4.6, featured:false, av:AV5,
+    amenities:['Projector','Video Conferencing','Whiteboard','Air Con','Parking'] },
+  { id:6, buildingId:4, name:'Ngauranga Room', roomType:'meeting', capacity:10, floor:2, areaSqm:35,
+    description:'Light-filled meeting room with views of Te Aro and state-of-the-art AV.',
+    pricePerHour:70, priceHalfDay:230, priceFullDay:390, rating:4.9, featured:true, av:AV5,
+    amenities:['Projector','Whiteboard','Video Conferencing','Tea Station','Air Con'] },
+  { id:7, buildingId:4, name:'Aotea Training Room', roomType:'training', capacity:25, floor:3, areaSqm:90,
+    description:'Spacious training room with individual workstations and breakout area.',
+    pricePerHour:140, priceHalfDay:460, priceFullDay:780, rating:4.7, featured:false, av:AV5,
+    amenities:['Projector','Whiteboards','Desktops','Printer','Kitchen','Air Con'] },
+  { id:8, buildingId:5, name:'Cuba Lounge', roomType:'event', capacity:40, floor:1, areaSqm:120,
+    description:'Relaxed event space with exposed brick and great natural light.',
+    pricePerHour:180, priceHalfDay:600, priceFullDay:1000, rating:4.8, featured:false, av:AV7,
+    amenities:['PA System','Projector','Kitchen','Bar Counter','Natural Light'] },
+  { id:9, buildingId:6, name:'Heritage Boardroom', roomType:'boardroom', capacity:14, floor:1, areaSqm:55,
+    description:"Stunning heritage boardroom in Christchurch's most iconic innovation hub.",
+    pricePerHour:90, priceHalfDay:300, priceFullDay:500, rating:4.8, featured:false, av:AV5,
+    amenities:['Projector','Video Conferencing','Whiteboard','Coffee Machine','Heritage Decor'] },
+  { id:10, buildingId:7, name:'Waikato Meeting Room', roomType:'meeting', capacity:8, floor:2, areaSqm:28,
+    description:'Professional meeting space in the heart of Hamilton CBD.',
+    pricePerHour:55, priceHalfDay:180, priceFullDay:300, rating:4.6, featured:false, av:AV5,
+    amenities:['TV Screen','Whiteboard','Video Conferencing','WiFi'] },
+  { id:11, buildingId:8, name:'Harbour View Suite', roomType:'meeting', capacity:10, floor:3, areaSqm:38,
+    description:'Premium meeting suite with stunning views of Tauranga harbour.',
+    pricePerHour:65, priceHalfDay:215, priceFullDay:360, rating:4.9, featured:true, av:AV5,
+    amenities:['Projector','Whiteboard','Video Conferencing','Harbour Views','Air Con'] },
+];
+
+const PRICING_RULES = [
+  { ruleName:'Peak Morning',    ruleType:'peak',       days:[1,2,3,4,5], from:'09:00', to:'12:00', mult:1.30, label:'Peak',      color:'#d4522a' },
+  { ruleName:'Peak Afternoon',  ruleType:'peak',       days:[1,2,3,4,5], from:'13:00', to:'16:00', mult:1.25, label:'Peak',      color:'#d4522a' },
+  { ruleName:'Off-Peak Evening',ruleType:'offpeak',    days:[1,2,3,4,5], from:'17:00', to:'20:00', mult:0.80, label:'Off-Peak',  color:'#4a7c59' },
+  { ruleName:'Early Bird',      ruleType:'early_bird', days:[1,2,3,4,5], from:'08:00', to:'09:00', mult:0.70, label:'Early Bird', color:'#c9a84c' },
+  { ruleName:'Weekend Rate',    ruleType:'weekend',    days:[0,6],       from:'08:00', to:'20:00', mult:0.90, label:'Weekend',    color:'#4a7c59' },
+];
+
+const SPACE_TYPES = [
+  { id:'meeting',     label:'Meeting Rooms',  emoji:'🤝', desc:'Professional spaces for client meetings and team discussions' },
+  { id:'event',       label:'Event Spaces',   emoji:'🎉', desc:'Large venues for launches, conferences and corporate events' },
+  { id:'group_study', label:'Group Study',    emoji:'📚', desc:'Collaborative spaces for students and study groups' },
+  { id:'tech',        label:'Tech Meetups',   emoji:'💻', desc:'AV-equipped rooms for tech talks and coding sessions' },
+  { id:'training',    label:'Training Rooms', emoji:'🎓', desc:'Equipped classrooms for workshops and corporate training' },
+  { id:'boardroom',   label:'Boardrooms',     emoji:'🏛️', desc:'Executive boardrooms for leadership and board meetings' },
+];
+// map "space type" choice → roomTypes used for filtering
+const TYPE_FILTER = { meeting:['meeting'], event:['event'], group_study:['creative','meeting'], tech:['tech'], training:['training'], boardroom:['boardroom'], all:null };
+
+const ALL_AMENITIES = ['Projector','Video Conferencing','Whiteboard','Air Con','Coffee Machine','Kitchen','Natural Light','Printer','TV Screen','Fast WiFi'];
+
+/* sample bookings for the admin dashboard */
+const NAMES = ['Aroha Wikaira','James Patterson','Mei Ling Chen','Tane Rangi','Sophie Andersson','Liam O\'Connor','Priya Sharma','Hemi Walker','Grace Thompson','Wiremu Te Rangi','Olivia Brown','Raj Patel','Ana Kowalski','Ben Carter','Kiri Ngata','Daniel Lee','Charlotte Wells','Manaia Hohepa','Ethan Murphy','Isla Robertson'];
+const COMPANIES = ['Kiwibank','Xero','Datacom','Fonterra','Air NZ Digital','Trade Me','Pushpay','Vend','Soul Machines','Halter','—'];
+const STATUSES = ['confirmed','confirmed','confirmed','pending','completed','confirmed','cancelled','confirmed','completed','pending'];
+const PAYSTATUS = { confirmed:'paid', pending:'pending', completed:'paid', cancelled:'refunded' };
+
+let _bk = 41023;
+function seedBookings(){
+  const out=[]; const today=new Date();
+  for(let i=0;i<22;i++){
+    const room = ROOMS[(i*3+1)%ROOMS.length];
+    const bld  = BUILDINGS.find(b=>b.id===room.buildingId);
+    const reg  = REGIONS.find(r=>r.id===bld.regionId);
+    const dayOffset = (i%2===0?  (i%9) : -(i%6));    // mix of upcoming + past
+    const d = new Date(today); d.setDate(today.getDate()+dayOffset);
+    const startH = 8 + (i%9);
+    const dur = 1 + (i%3);
+    const start = `${String(startH).padStart(2,'0')}:00`;
+    const end   = `${String(startH+dur).padStart(2,'0')}:00`;
+    const dateStr = d.toISOString().slice(0,10);
+    const { total } = calcTotalPrice(room.pricePerHour, dateStr, start, end);
+    const status = STATUSES[i%STATUSES.length];
+    out.push({
+      id: i+1,
+      ref: 'SBNZ-' + (_bk + i*17).toString(36).toUpperCase().padStart(5,'0'),
+      userName: NAMES[i%NAMES.length],
+      userEmail: NAMES[i%NAMES.length].toLowerCase().replace(/[^a-z]/g,'.').replace(/\.+/g,'.') + '@email.co.nz',
+      company: COMPANIES[i%COMPANIES.length],
+      roomName: room.name, buildingName: bld.name, regionName: reg.name,
+      date: dateStr, start, end, hours:dur,
+      attendees: Math.min(room.capacity, 2 + (i%8)),
+      total,
+      status,
+      payStatus: PAYSTATUS[status] || 'paid',
+      createdAt: new Date(today.getTime() - (i*36e5*5)).toISOString().slice(0,10),
+    });
+  }
+  return out;
+}
+</script>
+<script>
+/* ───────────────── PRICING ENGINE & UTILITIES ───────────────── */
+const timeToMins = t => { const [h,m]=t.split(':').map(Number); return h*60+m; };
+function fmtTime(t){ let [h,m]=t.split(':').map(Number); const p=h>=12?'pm':'am'; const hr=h>12?h-12:(h===0?12:h); return `${hr}${m?':'+String(m).padStart(2,'0'):''}${p}`; }
+
+function calcSlotPrice(base, slotStart, dow){
+  let mult=1.0, best=null; const sm=timeToMins(slotStart);
+  for(const r of PRICING_RULES){
+    if(r.days.length && !r.days.includes(dow)) continue;
+    if(sm>=timeToMins(r.from) && sm<timeToMins(r.to)){
+      // most-specific match wins: prefer the narrowest time window
+      const span=timeToMins(r.to)-timeToMins(r.from);
+      if(best===null || span<best.span){ best={mult:r.mult,span}; }
+    }
+  }
+  if(best) mult=best.mult;
+  return Math.round(base*mult*100)/100;
+}
+function priceLabel(price, base){
+  if(price >= base*1.2) return 'peak';
+  if(price <= base*0.75) return 'early';
+  if(price < base) return 'off-peak';
+  return 'standard';
+}
+function calcTotalPrice(base, date, start, end){
+  const dow=new Date(date+'T00:00:00').getDay();
+  const sm=timeToMins(start), em=timeToMins(end); let total=0; const breakdown=[];
+  for(let t=sm;t<em;t+=60){
+    const ss=`${String(Math.floor(t/60)).padStart(2,'0')}:00`;
+    const se=`${String(Math.floor((t+60)/60)).padStart(2,'0')}:00`;
+    const p=calcSlotPrice(base,ss,dow);
+    total+=p; breakdown.push({ time:`${fmtTime(ss)} – ${fmtTime(se)}`, price:p, label:priceLabel(p,base) });
+  }
+  return { total:Math.round(total*100)/100, breakdown, hours:(em-sm)/60 };
+}
+
+/* deterministic pseudo-random so availability is stable per room/date */
+function hash(str){ let h=0; for(let i=0;i<str.length;i++){ h=((h<<5)-h+str.charCodeAt(i))|0; } return Math.abs(h); }
+
+function dayStatus(room, dateObj){
+  const today=new Date(); today.setHours(0,0,0,0);
+  const dd=new Date(dateObj); dd.setHours(0,0,0,0);
+  if(dd<today) return 'past';
+  const dow=dd.getDay();
+  if(!room.av[dow].open) return 'closed';
+  const h=hash(room.id+'-'+dd.toISOString().slice(0,10));
+  const r=h%100;
+  if(r<12) return 'full';
+  if(r<38) return 'partial';
+  return 'available';
+}
+
+function buildSlots(room, dateStr){
+  const dd=new Date(dateStr+'T00:00:00'); const dow=dd.getDay();
+  const av=room.av[dow]; const slots=[];
+  const today=new Date(); const isToday = dateStr===today.toISOString().slice(0,10);
+  const nowMins = isToday ? today.getHours()*60+today.getMinutes()+60 : 0;
+  const oMin=timeToMins(av.o), cMin=timeToMins(av.c);
+  for(let t=oMin;t<cMin;t+=60){
+    const ss=`${String(Math.floor(t/60)).padStart(2,'0')}:00`;
+    const se=`${String(Math.floor((t+60)/60)).padStart(2,'0')}:00`;
+    const booked = (hash(room.id+'-'+dateStr+'-'+ss)%100) < 22;
+    const past = t<nowMins;
+    const price=calcSlotPrice(room.pricePerHour, ss, dow);
+    slots.push({ startTime:ss, endTime:se, booked, past, available:!booked&&!past, price,
+      label:priceLabel(price, room.pricePerHour), display:`${fmtTime(ss)} – ${fmtTime(se)}` });
+  }
+  return slots;
+}
+
+const LABEL_BADGE = {
+  peak:      'background:#fee2e2;color:#dc2626;',
+  'off-peak':'background:#dcfce7;color:#16a34a;',
+  early:     'background:#fef3c7;color:#d97706;',
+  standard:  'background:#e8e0d0;color:#4a7c59;',
+};
+const STATUS_BADGE = {
+  confirmed:'background:#dcfce7;color:#15803d;', pending:'background:#fef3c7;color:#b45309;',
+  cancelled:'background:#fee2e2;color:#dc2626;', completed:'background:#dbeafe;color:#1d4ed8;', no_show:'background:#f3f4f6;color:#4b5563;',
+};
+const PAY_BADGE = {
+  paid:'background:#d1fae5;color:#047857;', pending:'background:#fef3c7;color:#b45309;',
+  failed:'background:#fee2e2;color:#dc2626;', refunded:'background:#f3e8ff;color:#7c3aed;', processing:'background:#dbeafe;color:#1d4ed8;',
+};
+
+function toast(msg){
+  const root=document.getElementById('toast-root');
+  const el=document.createElement('div'); el.className='toast'; el.textContent=msg;
+  root.appendChild(el); setTimeout(()=>{ el.style.opacity='0'; el.style.transition='opacity .3s'; setTimeout(()=>el.remove(),300); }, 1800);
+}
+function esc(s){ return String(s||'').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function genRoomId(){ const n=Math.floor(1000+Math.random()*9000); return 'MR-'+n; }
+function genPass(){ return String(Math.floor(100000+Math.random()*900000)); }
+function genRef(){ return 'SBNZ-'+Math.random().toString(36).slice(2,7).toUpperCase(); }
+</script>
+<script>
+/* ─────────────────────────── STATE ─────────────────────────── */
+const BOOKINGS = seedBookings();
+
+const state = {
+  view: 'home',          // home | book | confirm | admin-login | admin
+  // wizard
+  step: 1,
+  spaceType:null, region:null, building:null, room:null,
+  filters:{ capacity:'', amenities:[], maxPrice:'' },
+  calMonth: new Date(),
+  selectedDate:null, slots:[], selectedSlots:[],
+  details:{ userName:'', userEmail:'', userPhone:'', company:'', attendees:1, notes:'' },
+  result:null,           // {ref, roomId, passcode}
+  // admin
+  adminAuthed:false, adminTab:'dashboard', adminSearch:'', adminFilter:'all',
+};
+
+function totals(){
+  const total = state.selectedSlots.reduce((s,x)=>s+x.price,0);
+  return { total:Math.round(total*100)/100, hours:state.selectedSlots.length };
+}
+
+/* ─────────────────────────── ROUTER ─────────────────────────── */
+const app = document.getElementById('app');
+function render(){
+  let html='';
+  if(state.view==='admin-login') html = AdminLogin();
+  else if(state.view==='admin')  html = AdminShell();
+  else {
+    html = Navbar() + '<main style="flex:1">';
+    if(state.view==='home')    html += Home();
+    if(state.view==='book')    html += BookWizard();
+    if(state.view==='confirm') html += '<div class="max-w-5xl mx-auto px-4 py-10">'+StepConfirmed()+'</div>';
+    html += '</main>' + Footer();
+  }
+  app.innerHTML = `<div style="display:flex;flex-direction:column;min-height:100vh">${html}</div>`;
+  window.scrollTo({top:0,behavior:'instant'});
+  bind();
+}
+function go(view){ state.view=view; render(); }
+
+/* ─────────────────────────── NAVBAR ─────────────────────────── */
+function Navbar(){
+  return `
+  <nav style="position:sticky;top:0;z-index:50;background:rgba(10,36,22,.92);backdrop-filter:blur(10px);border-bottom:1px solid rgba(255,255,255,.08)">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8" style="display:flex;align-items:center;justify-content:space-between;height:64px">
+      <button data-go="home" style="display:flex;align-items:center;gap:10px;background:none;border:none;cursor:pointer">
+        <div style="width:34px;height:34px;background:#c8f5a0;border-radius:9px;display:flex;align-items:center;justify-content:center;color:#0a2416;font-weight:800;font-size:13px">SB</div>
+        <div style="text-align:left">
+          <div class="font-display" style="color:#fff;font-weight:700;font-size:15px;line-height:1">SpaceBook NZ</div>
+          <div style="color:rgba(255,255,255,.4);font-size:9px;letter-spacing:.18em;text-transform:uppercase">Your Space, Your Time</div>
+        </div>
+      </button>
+      <div style="display:flex;align-items:center;gap:6px">
+        <button data-go="home"  class="navlink">Home</button>
+        <button data-go="book"  class="navlink">Find a Space</button>
+        <button data-go="admin-login" class="navlink" style="color:rgba(255,255,255,.45)">Admin</button>
+        <button data-book class="btn-primary" style="margin-left:6px;padding:9px 18px;font-size:14px">Book Now →</button>
+      </div>
+    </div>
+  </nav>
+  <style>.navlink{background:none;border:none;color:rgba(255,255,255,.7);font-weight:500;font-size:14px;padding:8px 12px;border-radius:9px;cursor:pointer;transition:all .15s;font-family:inherit}.navlink:hover{background:rgba(255,255,255,.08);color:#fff}</style>`;
+}
+
+/* ─────────────────────────── FOOTER ─────────────────────────── */
+function Footer(){
+  return `
+  <footer style="background:#061510;color:rgba(255,255,255,.6)">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8" style="padding:48px 16px 32px">
+      <div style="display:flex;flex-wrap:wrap;gap:32px;justify-content:space-between">
+        <div style="max-width:320px">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+            <div style="width:34px;height:34px;background:#c8f5a0;border-radius:9px;display:flex;align-items:center;justify-content:center;color:#0a2416;font-weight:800;font-size:13px">SB</div>
+            <span class="font-display" style="color:#fff;font-weight:700;font-size:16px">SpaceBook NZ</span>
+          </div>
+          <p style="font-size:14px;line-height:1.6">Premium shared workspace, meeting room and event venue booking across all major New Zealand regions.</p>
+        </div>
+        <div style="display:flex;gap:56px;flex-wrap:wrap">
+          <div><div style="color:#c8f5a0;font-size:11px;text-transform:uppercase;letter-spacing:.12em;font-weight:700;margin-bottom:12px">Explore</div>
+            <div style="display:flex;flex-direction:column;gap:8px;font-size:14px">
+              <button data-go="book" class="flink">Find a Space</button><button data-go="home" class="flink">How it works</button><button data-go="admin-login" class="flink">Admin Portal</button></div></div>
+          <div><div style="color:#c8f5a0;font-size:11px;text-transform:uppercase;letter-spacing:.12em;font-weight:700;margin-bottom:12px">Regions</div>
+            <div style="display:flex;flex-direction:column;gap:8px;font-size:14px">${REGIONS.slice(0,4).map(r=>`<span style="color:rgba(255,255,255,.55)">${r.name}</span>`).join('')}</div></div>
+        </div>
+      </div>
+      <div style="border-top:1px solid rgba(255,255,255,.08);margin-top:32px;padding-top:20px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:12px;color:rgba(255,255,255,.35)">
+        <span>© 2026 SpaceBook NZ · Demo build</span><span>🇳🇿 Proudly New Zealand</span>
+      </div>
+    </div>
+    <style>.flink{background:none;border:none;color:rgba(255,255,255,.55);text-align:left;cursor:pointer;font-size:14px;padding:0;font-family:inherit;transition:color .15s}.flink:hover{color:#c8f5a0}</style>
+  </footer>`;
+}
+</script>
+<script>
+/* ─────────────────────────── HOME PAGE ─────────────────────────── */
+const STATS = [
+  { v:'12', l:'NZ Regions' }, { v:'8', l:'Buildings' }, { v:'11', l:'Spaces' }, { v:'10K+', l:'Bookings Made' },
+];
+const HOW = [
+  { n:'01', t:'Choose Your Region', d:'Select from 12 major New Zealand regions and find spaces near you.' },
+  { n:'02', t:'Filter Your Space',  d:'Filter by capacity, amenities, room type and budget to find your perfect match.' },
+  { n:'03', t:'Pick Your Time',     d:'View live availability, choose your date and select time slots with dynamic pricing.' },
+  { n:'04', t:'Pay & Confirm',      d:'Secure payment, instant confirmation with your unique Room ID and passcode.' },
+];
+
+function Home(){
+  return `
+  <div style="overflow-x:hidden">
+    <!-- HERO -->
+    <section style="position:relative;background:#0a2416;min-height:88vh;display:flex;align-items:center;overflow:hidden">
+      <div style="position:absolute;inset:0;opacity:.04;background-image:radial-gradient(circle at 2px 2px,#fff 1px,transparent 0);background-size:32px 32px"></div>
+      <div style="position:absolute;top:30%;right:-100px;width:560px;height:560px;background:rgba(200,245,160,.06);border-radius:9999px;filter:blur(80px)"></div>
+      <div style="position:absolute;bottom:-50px;left:20%;width:380px;height:380px;background:rgba(74,124,89,.18);border-radius:9999px;filter:blur(80px)"></div>
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8" style="position:relative;padding-top:64px;padding-bottom:64px;width:100%">
+        <div style="max-width:760px">
+          <span class="fade-up" style="display:inline-flex;align-items:center;gap:8px;background:rgba(200,245,160,.14);color:#c8f5a0;border:1px solid rgba(200,245,160,.22);padding:6px 16px;border-radius:9999px;font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;margin-bottom:26px">🇳🇿 Proudly New Zealand</span>
+          <h1 class="font-display fade-up" style="font-size:clamp(40px,7vw,76px);font-weight:700;color:#fff;line-height:1.05;letter-spacing:-.02em;margin:0 0 22px;animation-delay:.05s">Your Space,<br><span style="color:#c8f5a0">Your Time.</span></h1>
+          <p class="fade-up" style="font-size:clamp(17px,2.2vw,21px);color:rgba(255,255,255,.6);line-height:1.6;max-width:580px;margin:0 0 36px;animation-delay:.12s">Discover and instantly book premium shared workspaces, meeting rooms and event venues across all major New Zealand regions — from Auckland to Invercargill.</p>
+          <div class="fade-up" style="display:flex;flex-wrap:wrap;gap:12px;margin-bottom:56px;animation-delay:.18s">
+            <button data-book style="display:flex;align-items:center;gap:8px;background:#c8f5a0;color:#0a2416;font-weight:700;padding:15px 30px;border-radius:16px;border:none;cursor:pointer;font-size:16px;transition:all .2s" onmouseover="this.style.background='#dcf9be'" onmouseout="this.style.background='#c8f5a0'">Find a Space →</button>
+            <button data-scroll="how" style="display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.1);color:#fff;font-weight:600;padding:15px 30px;border-radius:16px;border:1px solid rgba(255,255,255,.12);cursor:pointer;font-size:16px">How It Works</button>
+          </div>
+          <div class="fade-up" style="display:grid;grid-template-columns:repeat(4,1fr);gap:24px;max-width:520px;animation-delay:.28s">
+            ${STATS.map(s=>`<div><div class="font-display" style="font-size:32px;font-weight:700;color:#c8f5a0">${s.v}</div><div style="font-size:13px;color:rgba(255,255,255,.5);margin-top:2px">${s.l}</div></div>`).join('')}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SPACE TYPES -->
+    <section style="padding:88px 0;background:#f5f0e8">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div style="text-align:center;margin-bottom:52px">
+          <span style="color:#4a7c59;font-weight:600;font-size:13px;letter-spacing:.1em;text-transform:uppercase">What are you looking for?</span>
+          <h2 class="font-display" style="font-size:clamp(28px,4vw,40px);font-weight:700;color:#0a2416;margin:8px 0 0">Find Your Space Type</h2>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px">
+          ${SPACE_TYPES.map((t,i)=>`
+            <button data-spacetype="${t.id}" class="card card-hover" style="padding:26px;text-align:left;cursor:pointer;animation-delay:${i*0.05}s">
+              <div style="font-size:30px;margin-bottom:12px">${t.emoji}</div>
+              <h3 class="font-display" style="font-size:19px;font-weight:700;color:#0a2416;margin:0">${t.label}</h3>
+              <p style="font-size:14px;color:rgba(74,124,89,.85);margin:6px 0 0;line-height:1.5">${t.desc}</p>
+              <div style="display:flex;align-items:center;gap:4px;margin-top:16px;font-size:12px;font-weight:600;color:#4a7c59">Browse spaces →</div>
+            </button>`).join('')}
+        </div>
+      </div>
+    </section>
+
+    <!-- REGIONS -->
+    <section style="padding:88px 0;background:#faf8f4">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div style="display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:48px;flex-wrap:wrap;gap:12px">
+          <div><span style="color:#4a7c59;font-weight:600;font-size:13px;letter-spacing:.1em;text-transform:uppercase">Nationwide</span>
+          <h2 class="font-display" style="font-size:clamp(28px,4vw,40px);font-weight:700;color:#0a2416;margin:8px 0 0">Book Across NZ</h2></div>
+          <button data-book style="background:none;border:none;color:#4a7c59;font-weight:600;font-size:14px;cursor:pointer">All regions →</button>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px">
+          ${REGIONS.map(r=>`
+            <button data-region="${r.id}" style="position:relative;overflow:hidden;background:#0a2416;border-radius:16px;padding:20px;text-align:left;cursor:pointer;border:none;transition:background .2s" onmouseover="this.style.background='#143524'" onmouseout="this.style.background='#0a2416'">
+              <div style="position:absolute;top:0;right:0;width:70px;height:70px;background:rgba(200,245,160,.06);border-bottom-left-radius:9999px"></div>
+              <div style="color:#c8f5a0;margin-bottom:10px;font-size:18px">📍</div>
+              <div class="font-display" style="font-weight:700;color:#fff;font-size:16px;line-height:1.2">${r.name}</div>
+              <div class="line-clamp-2" style="font-size:12px;color:rgba(255,255,255,.45);margin-top:6px;line-height:1.45">${r.description}</div>
+            </button>`).join('')}
+        </div>
+      </div>
+    </section>
+
+    <!-- HOW IT WORKS -->
+    <section id="how" style="padding:88px 0;background:#0a2416">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div style="text-align:center;margin-bottom:56px">
+          <span style="color:rgba(200,245,160,.6);font-weight:600;font-size:13px;letter-spacing:.1em;text-transform:uppercase">Simple. Fast. Secure.</span>
+          <h2 class="font-display" style="font-size:clamp(28px,4vw,40px);font-weight:700;color:#fff;margin:8px 0 0">Book in 4 Easy Steps</h2>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:20px">
+          ${HOW.map(s=>`
+            <div style="background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:24px">
+              <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
+                <div style="width:40px;height:40px;background:rgba(200,245,160,.15);border-radius:11px;display:flex;align-items:center;justify-content:center;color:#c8f5a0;font-size:18px">◆</div>
+                <span class="font-mono" style="font-size:12px;color:rgba(255,255,255,.3)">${s.n}</span>
+              </div>
+              <h3 class="font-display" style="font-weight:700;color:#fff;font-size:18px;margin:0 0 8px">${s.t}</h3>
+              <p style="font-size:14px;color:rgba(255,255,255,.5);line-height:1.55;margin:0">${s.d}</p>
+            </div>`).join('')}
+        </div>
+        <div style="text-align:center;margin-top:44px">
+          <button data-book style="display:inline-flex;align-items:center;gap:8px;background:#c8f5a0;color:#0a2416;font-weight:700;padding:15px 40px;border-radius:16px;border:none;cursor:pointer;font-size:16px">Start Booking →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TRUST -->
+    <section style="padding:72px 0;background:#f5f0e8">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:32px;text-align:center">
+          ${[['🔒','Secure Payments','All payments processed via Stripe — PCI DSS compliant, bank-level security.'],
+             ['⚡','Instant Confirmation','Book and receive your Room ID and passcode within seconds.'],
+             ['👥','For Every Group',"From 1-person pods to 120-seat event halls — we've got your size covered."]]
+            .map(f=>`<div style="display:flex;flex-direction:column;align-items:center">
+              <div style="width:56px;height:56px;background:#0a2416;border-radius:16px;display:flex;align-items:center;justify-content:center;margin-bottom:16px;font-size:24px">${f[0]}</div>
+              <h3 class="font-display" style="font-weight:700;color:#0a2416;font-size:18px;margin:0 0 8px">${f[1]}</h3>
+              <p style="font-size:14px;color:rgba(74,124,89,.85);line-height:1.55;max-width:280px;margin:0">${f[2]}</p></div>`).join('')}
+        </div>
+      </div>
+    </section>
+  </div>`;
+}
+</script>
+<script>
+/* ─────────────────────────── BOOKING WIZARD ─────────────────────────── */
+const WSTEPS = ['Space Type','Region','Building','Room','Schedule','Details','Payment','Confirmed'];
+
+function BookWizard(){
+  if(state.step===8) return `<div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8" style="padding:40px 16px">${StepConfirmed()}</div>`;
+  const progress = ((state.step-1)/(WSTEPS.length-1))*100;
+  let body='';
+  if(state.step===1) body=StepSpaceType();
+  if(state.step===2) body=StepRegion();
+  if(state.step===3) body=StepBuilding();
+  if(state.step===4) body=StepRoom();
+  if(state.step===5) body=StepCalendar();
+  if(state.step===6) body=StepDetails();
+  if(state.step===7) body=StepPayment();
+
+  return `
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8" style="padding:32px 16px">
+    <div style="margin-bottom:30px">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+        <div>
+          <h1 class="font-display" style="font-size:26px;font-weight:700;color:#0a2416;margin:0">Book a Space</h1>
+          <p style="font-size:14px;color:#4a7c59;margin:2px 0 0">Step ${state.step} of 7 — ${WSTEPS[state.step-1]}</p>
+        </div>
+        ${state.step>1?`<button data-prev style="font-size:14px;color:#4a7c59;font-weight:500;background:none;border:none;cursor:pointer;padding:6px 12px;border-radius:9px" onmouseover="this.style.background='#e8e0d0'" onmouseout="this.style.background='none'">← Back</button>`:''}
+      </div>
+      <div style="position:relative">
+        <div style="height:6px;background:#e8e0d0;border-radius:9999px;overflow:hidden"><div style="height:100%;background:linear-gradient(90deg,#4a7c59,#0a2416);border-radius:9999px;width:${progress}%;transition:width .4s"></div></div>
+        <div style="position:absolute;top:-3px;left:0;right:0;display:flex;justify-content:space-between">
+          ${WSTEPS.slice(0,7).map((s,i)=>{const n=i+1;const c=n<state.step?'background:#4a7c59;border-color:#4a7c59':n===state.step?'background:#0a2416;border-color:#0a2416;transform:scale(1.15)':'background:#faf8f4;border-color:#e8e0d0';return `<div style="width:14px;height:14px;border-radius:9999px;border:2px solid;transition:all .3s;${c}"></div>`;}).join('')}
+        </div>
+      </div>
+      <div class="hide-scroll" style="display:flex;justify-content:space-between;margin-top:14px;overflow-x:auto">
+        ${WSTEPS.slice(0,7).map((s,i)=>`<span style="font-size:11px;white-space:nowrap;${i+1<=state.step?'color:#4a7c59;font-weight:600':'color:#cfc6b4'}">${s}</span>`).join('')}
+      </div>
+    </div>
+    <div class="slide-in" key="${state.step}">${body}</div>
+    ${state.step>=3&&state.step<7&&state.room?SummaryBar():''}
+  </div>`;
+}
+
+function SummaryBar(){
+  const t=totals(); const b=state.building;
+  return `<div style="margin-top:24px;background:#0a2416;border-radius:16px;padding:16px 20px;display:flex;flex-wrap:wrap;align-items:center;gap:10px;color:rgba(255,255,255,.8);font-size:14px">
+    <span style="width:8px;height:8px;border-radius:9999px;background:#c8f5a0"></span>
+    <span style="font-weight:600;color:#fff">${esc(state.room.name)}</span>
+    ${b?`<span style="color:rgba(255,255,255,.3)">·</span><span>${esc(b.name)}</span>`:''}
+    ${state.selectedDate?`<span style="color:rgba(255,255,255,.3)">·</span><span>${state.selectedDate}</span>`:''}
+    ${state.selectedSlots.length?`<span style="color:rgba(255,255,255,.3)">·</span><span>${state.selectedSlots[0].startTime}–${state.selectedSlots[state.selectedSlots.length-1].endTime}</span>`:''}
+    ${t.hours>0?`<span style="color:rgba(255,255,255,.3)">·</span><span>${t.hours}h</span>`:''}
+    ${t.total>0?`<span class="font-display" style="margin-left:auto;font-weight:700;color:#c8f5a0;font-size:18px">$${t.total.toFixed(2)} NZD</span>`:''}
+  </div>`;
+}
+
+/* STEP 1 — Space type */
+function StepSpaceType(){
+  return `<div>
+    <h2 class="font-display" style="font-size:24px;font-weight:700;color:#0a2416;margin:0 0 6px">What kind of space do you need?</h2>
+    <p style="color:#4a7c59;margin:0 0 24px">Pick the type that best fits your booking.</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px">
+      ${SPACE_TYPES.map(t=>{const sel=state.spaceType===t.id;return `
+        <button data-pickspace="${t.id}" class="card" style="padding:24px;text-align:left;cursor:pointer;${sel?'border:2px solid #0a2416;box-shadow:0 8px 24px rgba(10,36,22,.12)':'border:1px solid #e8e0d0'}">
+          <div style="font-size:28px;margin-bottom:10px">${t.emoji}</div>
+          <h3 class="font-display" style="font-size:18px;font-weight:700;color:#0a2416;margin:0">${t.label}</h3>
+          <p style="font-size:13px;color:rgba(74,124,89,.85);margin:6px 0 0;line-height:1.5">${t.desc}</p>
+          ${sel?'<div style="margin-top:12px;color:#4a7c59;font-weight:600;font-size:13px">✓ Selected</div>':''}
+        </button>`;}).join('')}
+    </div>
+  </div>`;
+}
+
+/* STEP 2 — Region */
+function StepRegion(){
+  return `<div>
+    <h2 class="font-display" style="font-size:24px;font-weight:700;color:#0a2416;margin:0 0 6px">Choose your region</h2>
+    <p style="color:#4a7c59;margin:0 0 24px">We have spaces across 12 New Zealand regions. Regions with available buildings are highlighted.</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px">
+      ${REGIONS.map(r=>{
+        const has=BUILDINGS.some(b=>b.regionId===r.id);
+        const sel=state.region&&state.region.id===r.id;
+        return `<button data-pickregion="${r.id}" ${!has?'disabled':''} class="card" style="padding:18px;text-align:left;cursor:${has?'pointer':'not-allowed'};${sel?'border:2px solid #0a2416':'border:1px solid #e8e0d0'};${!has?'opacity:.45':''}">
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <span style="color:#4a7c59;font-size:16px">📍</span>
+            ${has?`<span style="font-size:11px;background:#dcfce7;color:#16a34a;padding:2px 8px;border-radius:9999px;font-weight:600">${BUILDINGS.filter(b=>b.regionId===r.id).length} venue${BUILDINGS.filter(b=>b.regionId===r.id).length>1?'s':''}</span>`:`<span style="font-size:11px;color:#cfc6b4">Coming soon</span>`}
+          </div>
+          <div class="font-display" style="font-weight:700;color:#0a2416;font-size:16px;margin-top:10px">${r.name}</div>
+          <div style="font-size:12px;color:rgba(74,124,89,.75);margin-top:4px;line-height:1.4">${r.description}</div>
+        </button>`;}).join('')}
+    </div>
+  </div>`;
+}
+
+/* STEP 3 — Building */
+function StepBuilding(){
+  const list=BUILDINGS.filter(b=>b.regionId===state.region.id);
+  return `<div>
+    <h2 class="font-display" style="font-size:24px;font-weight:700;color:#0a2416;margin:0 0 6px">Buildings in ${esc(state.region.name)}</h2>
+    <p style="color:#4a7c59;margin:0 0 24px">${list.length} venue${list.length>1?'s':''} available.</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px">
+      ${list.map(b=>{const sel=state.building&&state.building.id===b.id;const rms=ROOMS.filter(r=>r.buildingId===b.id);return `
+        <button data-pickbuilding="${b.id}" class="card card-hover" style="padding:22px;text-align:left;cursor:pointer;${sel?'border:2px solid #0a2416':'border:1px solid #e8e0d0'}">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start">
+            <div><h3 class="font-display" style="font-size:18px;font-weight:700;color:#0a2416;margin:0">${esc(b.name)}</h3>
+            <div style="font-size:13px;color:#4a7c59;margin-top:2px">📍 ${esc(b.suburb)}</div></div>
+            <span style="font-size:11px;background:#0a2416;color:#c8f5a0;padding:3px 10px;border-radius:9999px;font-weight:600;white-space:nowrap">${rms.length} room${rms.length>1?'s':''}</span>
+          </div>
+          <p style="font-size:13px;color:rgba(74,124,89,.85);margin:12px 0;line-height:1.5">${esc(b.description)}</p>
+          <div style="font-size:12px;color:#0a2416;margin-bottom:12px">🕒 ${esc(b.hours)}</div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px">${b.amenities.slice(0,5).map(a=>`<span class="amenity-tag">${esc(a)}</span>`).join('')}</div>
+        </button>`;}).join('')}
+    </div>
+  </div>`;
+}
+
+/* STEP 4 — Room (with filters) */
+function StepRoom(){
+  const f=state.filters;
+  let list=ROOMS.filter(r=>r.buildingId===state.building.id);
+  const typeFilter=TYPE_FILTER[state.spaceType||'all'];
+  // soft type filter: show matching first but keep all
+  if(f.capacity) list=list.filter(r=>r.capacity>=Number(f.capacity));
+  if(f.maxPrice) list=list.filter(r=>r.pricePerHour<=Number(f.maxPrice));
+  if(f.amenities.length) list=list.filter(r=>f.amenities.every(a=>r.amenities.includes(a)));
+  // sort: matching space type first, then featured, then rating
+  list=list.slice().sort((a,b)=>{
+    const am=typeFilter&&typeFilter.includes(a.roomType)?0:1;
+    const bm=typeFilter&&typeFilter.includes(b.roomType)?0:1;
+    if(am!==bm) return am-bm;
+    if(a.featured!==b.featured) return a.featured?-1:1;
+    return b.rating-a.rating;
+  });
+
+  return `<div>
+    <h2 class="font-display" style="font-size:24px;font-weight:700;color:#0a2416;margin:0 0 6px">Choose your room</h2>
+    <p style="color:#4a7c59;margin:0 0 20px">Rooms at ${esc(state.building.name)}.</p>
+
+    <div class="card" style="padding:16px;margin-bottom:20px">
+      <div style="display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end">
+        <div style="flex:1;min-width:140px"><label style="font-size:11px;font-weight:700;color:#4a7c59;text-transform:uppercase;letter-spacing:.06em">Min capacity</label>
+          <input data-filter="capacity" value="${f.capacity}" type="number" min="1" placeholder="Any" class="input-field" style="margin-top:6px"></div>
+        <div style="flex:1;min-width:140px"><label style="font-size:11px;font-weight:700;color:#4a7c59;text-transform:uppercase;letter-spacing:.06em">Max $/hour</label>
+          <input data-filter="maxPrice" value="${f.maxPrice}" type="number" min="0" placeholder="Any" class="input-field" style="margin-top:6px"></div>
+      </div>
+      <div style="margin-top:14px"><label style="font-size:11px;font-weight:700;color:#4a7c59;text-transform:uppercase;letter-spacing:.06em">Amenities</label>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">
+          ${ALL_AMENITIES.map(a=>{const on=f.amenities.includes(a);return `<button data-amenity="${esc(a)}" style="font-size:12px;padding:6px 12px;border-radius:9999px;cursor:pointer;border:1px solid ${on?'#0a2416':'#e8e0d0'};background:${on?'#0a2416':'#fff'};color:${on?'#c8f5a0':'#4a7c59'};font-weight:500">${esc(a)}</button>`;}).join('')}
+        </div>
+      </div>
+    </div>
+
+    ${list.length===0?`<div class="card" style="padding:40px;text-align:center;color:#4a7c59">No rooms match your filters. <button data-clearfilters style="color:#0a2416;font-weight:600;background:none;border:none;cursor:pointer;text-decoration:underline">Clear filters</button></div>`:''}
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:16px">
+      ${list.map(r=>{const sel=state.room&&state.room.id===r.id;const match=typeFilter&&typeFilter.includes(r.roomType);return `
+        <div class="card card-hover" style="padding:0;overflow:hidden;cursor:pointer;${sel?'border:2px solid #0a2416':'border:1px solid #e8e0d0'}" data-pickroom="${r.id}">
+          <div style="height:96px;background:linear-gradient(135deg,#143524,#0a2416);position:relative;display:flex;align-items:flex-end;padding:14px">
+            <div style="position:absolute;top:0;right:0;width:90px;height:90px;background:rgba(200,245,160,.07);border-bottom-left-radius:9999px"></div>
+            ${r.featured?`<span style="position:absolute;top:12px;left:14px;font-size:10px;background:#c8f5a0;color:#0a2416;padding:3px 9px;border-radius:9999px;font-weight:700;text-transform:uppercase;letter-spacing:.05em">★ Featured</span>`:''}
+            ${match?`<span style="position:absolute;top:12px;right:14px;font-size:10px;background:rgba(255,255,255,.15);color:#fff;padding:3px 9px;border-radius:9999px;font-weight:600">Best match</span>`:''}
+            <span style="color:rgba(255,255,255,.55);font-size:11px;text-transform:uppercase;letter-spacing:.08em">${esc(r.roomType)}</span>
+          </div>
+          <div style="padding:18px">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start">
+              <h3 class="font-display" style="font-size:18px;font-weight:700;color:#0a2416;margin:0">${esc(r.name)}</h3>
+              <span style="font-size:13px;color:#c9a84c;font-weight:600;white-space:nowrap">★ ${r.rating}</span>
+            </div>
+            <p style="font-size:13px;color:rgba(74,124,89,.85);margin:6px 0 12px;line-height:1.5">${esc(r.description)}</p>
+            <div style="display:flex;gap:14px;font-size:12px;color:#0a2416;margin-bottom:12px">
+              <span>👥 ${r.capacity} ppl</span><span>📐 ${r.areaSqm} m²</span><span>🏢 Floor ${r.floor}</span>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px">${r.amenities.slice(0,4).map(a=>`<span class="amenity-tag">${esc(a)}</span>`).join('')}${r.amenities.length>4?`<span class="amenity-tag">+${r.amenities.length-4}</span>`:''}</div>
+            <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid #f0ebe0;padding-top:12px">
+              <div><span class="font-display" style="font-size:22px;font-weight:700;color:#0a2416">$${r.pricePerHour}</span><span style="font-size:12px;color:#4a7c59">/hour</span></div>
+              <button data-pickroom="${r.id}" class="btn-primary" style="padding:9px 18px;font-size:13px">${sel?'Selected ✓':'Select →'}</button>
+            </div>
+            <div style="font-size:11px;color:#4a7c59;margin-top:8px">Half-day $${r.priceHalfDay} · Full-day $${r.priceFullDay}</div>
+          </div>
+        </div>`;}).join('')}
+    </div>
+  </div>`;
+}
+</script>
+<script>
+/* STEP 5 — Calendar + time slots */
+const DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+function StepCalendar(){
+  const m=state.calMonth; const y=m.getFullYear(), mo=m.getMonth();
+  const first=new Date(y,mo,1); const offset=first.getDay();
+  const daysInMonth=new Date(y,mo+1,0).getDate();
+  const today=new Date(); today.setHours(0,0,0,0);
+  const prevDisabled=(new Date(y,mo,1)<=new Date(today.getFullYear(),today.getMonth(),1));
+
+  let cells='';
+  for(let i=0;i<offset;i++) cells+='<div></div>';
+  for(let d=1;d<=daysInMonth;d++){
+    const dateObj=new Date(y,mo,d);
+    const dateStr=`${y}-${String(mo+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const st=dayStatus(state.room,dateObj);
+    const isSel=state.selectedDate===dateStr;
+    const isToday=dateObj.getTime()===today.getTime();
+    let cls='cal-day ';
+    if(isSel) cls+='cal-day-selected';
+    else if(st==='available') cls+='cal-day-available';
+    else if(st==='partial') cls+='cal-day-partial';
+    else if(st==='full') cls+='cal-day-full';
+    else if(st==='past') cls+='cal-day-past';
+    else cls+='cal-day-closed';
+    if(isToday&&!isSel) cls+=' cal-day-today';
+    const clickable=(st==='available'||st==='partial');
+    let dot='';
+    if(st==='partial') dot='<span style="position:absolute;bottom:5px;width:4px;height:4px;border-radius:9999px;background:#c9a84c"></span>';
+    cells+=`<button ${clickable?`data-pickdate="${dateStr}"`:''} class="${cls}" ${!clickable?'disabled':''}>${d}${dot}</button>`;
+  }
+
+  const slotsPanel = state.selectedDate ? renderSlots() : `<div style="padding:48px 20px;text-align:center;color:#4a7c59"><div style="font-size:34px;margin-bottom:10px">🗓️</div><p style="margin:0;font-weight:500">Select a date to see available time slots</p></div>`;
+  const t=totals();
+
+  return `<div>
+    <h2 class="font-display" style="font-size:24px;font-weight:700;color:#0a2416;margin:0 0 6px">Pick your date & time</h2>
+    <p style="color:#4a7c59;margin:0 0 20px">Prices update live with our dynamic pricing engine — peak, off-peak, early bird and weekend rates.</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;align-items:start">
+      <div class="card" style="padding:20px">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px">
+          <button data-calmonth="-1" ${prevDisabled?'disabled':''} style="padding:8px;border-radius:9px;border:none;background:#f5f0e8;cursor:${prevDisabled?'not-allowed':'pointer'};${prevDisabled?'opacity:.3':''}">←</button>
+          <h3 class="font-display" style="font-weight:700;color:#0a2416;font-size:17px;margin:0">${MONTHS[mo]} ${y}</h3>
+          <button data-calmonth="1" style="padding:8px;border-radius:9px;border:none;background:#f5f0e8;cursor:pointer">→</button>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(7,1fr);margin-bottom:6px">${DOW.map(d=>`<div style="text-align:center;font-size:11px;font-weight:600;color:rgba(74,124,89,.6);padding:4px 0">${d}</div>`).join('')}</div>
+        <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px">${cells}</div>
+        <div style="display:flex;flex-wrap:wrap;gap:14px;margin-top:18px;padding-top:14px;border-top:1px solid #f0ebe0;font-size:11px;color:#4a7c59">
+          <span style="display:flex;align-items:center;gap:5px"><span style="width:10px;height:10px;border-radius:3px;background:#4a7c59"></span>Available</span>
+          <span style="display:flex;align-items:center;gap:5px"><span style="width:10px;height:10px;border-radius:3px;background:rgba(200,245,160,.6)"></span>Limited</span>
+          <span style="display:flex;align-items:center;gap:5px"><span style="width:10px;height:10px;border-radius:3px;background:#fef2f2;border:1px solid #fecaca"></span>Full</span>
+        </div>
+      </div>
+      <div class="card" style="padding:20px;min-height:320px">${slotsPanel}</div>
+    </div>
+    <div style="margin-top:22px;display:flex;justify-content:flex-end">
+      <button data-next ${t.hours===0?'disabled':''} class="btn-primary" style="padding:13px 30px">Continue to details →</button>
+    </div>
+  </div>`;
+}
+
+function renderSlots(){
+  const slots=buildSlots(state.room, state.selectedDate);
+  const selSet=new Set(state.selectedSlots.map(s=>s.startTime));
+  const t=totals();
+  return `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+      <h3 class="font-display" style="font-weight:700;color:#0a2416;font-size:16px;margin:0">${new Date(state.selectedDate+'T00:00:00').toLocaleDateString('en-NZ',{weekday:'long',day:'numeric',month:'long'})}</h3>
+      ${t.hours>0?`<button data-clearslots style="font-size:12px;color:#d4522a;background:none;border:none;cursor:pointer;font-weight:500">Clear</button>`:''}
+    </div>
+    <p style="font-size:12px;color:#4a7c59;margin:0 0 14px">Tap consecutive hours to build your booking.</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;max-height:300px;overflow-y:auto" class="hide-scroll">
+      ${slots.map(s=>{
+        const sel=selSet.has(s.startTime);
+        let cls='slot'; if(sel)cls+=' slot-selected'; else if(s.booked)cls+=' slot-booked'; else if(s.past)cls+=' slot-past';
+        const badge = (!sel && s.available && s.label!=='standard') ? `<span class="badge" style="${LABEL_BADGE[s.label]};font-size:9px;padding:1px 6px">${s.label==='off-peak'?'Off-Peak':s.label==='early'?'Early':'Peak'}</span>`:'';
+        return `<button ${s.available?`data-slot="${s.startTime}"`:''} class="${cls}" ${!s.available?'disabled':''}>
+          <div style="font-size:13px;font-weight:600">${s.display}</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px">
+            <span style="font-size:13px;font-weight:700;${sel?'color:#c8f5a0':'color:#0a2416'}">$${s.price.toFixed(0)}</span>${badge}
+          </div>
+        </button>`;}).join('')}
+    </div>
+    ${t.hours>0?`<div style="margin-top:16px;background:#0a2416;border-radius:12px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center">
+      <div><div style="color:rgba(255,255,255,.5);font-size:11px;text-transform:uppercase;letter-spacing:.06em">${t.hours} hour${t.hours>1?'s':''} selected</div>
+      <div style="color:#fff;font-size:13px;margin-top:2px">${state.selectedSlots[0].startTime} – ${state.selectedSlots[state.selectedSlots.length-1].endTime}</div></div>
+      <div class="font-display" style="color:#c8f5a0;font-weight:700;font-size:22px">$${t.total.toFixed(2)}</div>
+    </div>`:''}
+  `;
+}
+
+/* STEP 6 — Details */
+function StepDetails(){
+  const d=state.details;
+  return `<div>
+    <h2 class="font-display" style="font-size:24px;font-weight:700;color:#0a2416;margin:0 0 6px">Your details</h2>
+    <p style="color:#4a7c59;margin:0 0 22px">We'll send your booking confirmation and room access credentials here.</p>
+    <div class="card" style="padding:24px">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px">
+        ${field('Full name *','userName',d.userName,'text','e.g. Aroha Wikaira')}
+        ${field('Email *','userEmail',d.userEmail,'email','you@email.co.nz')}
+        ${field('Phone','userPhone',d.userPhone,'tel','+64 …')}
+        ${field('Company','company',d.company,'text','Optional')}
+        ${field('Attendees','attendees',d.attendees,'number','1')}
+      </div>
+      <div style="margin-top:16px">
+        <label style="font-size:11px;font-weight:700;color:#4a7c59;text-transform:uppercase;letter-spacing:.06em">Notes / special requests</label>
+        <textarea data-detail="notes" rows="3" class="input-field" style="margin-top:6px;resize:vertical" placeholder="Catering, AV setup, accessibility…">${esc(d.notes)}</textarea>
+      </div>
+      <div style="display:flex;justify-content:flex-end;margin-top:22px">
+        <button data-next class="btn-primary" style="padding:13px 30px">Continue to payment →</button>
+      </div>
+    </div>
+  </div>`;
+}
+function field(label,key,val,type,ph){
+  return `<div><label style="font-size:11px;font-weight:700;color:#4a7c59;text-transform:uppercase;letter-spacing:.06em">${label}</label>
+    <input data-detail="${key}" type="${type}" value="${esc(val)}" placeholder="${ph}" class="input-field" style="margin-top:6px"></div>`;
+}
+
+/* STEP 7 — Payment (mock) */
+function StepPayment(){
+  const t=totals();
+  const bd=state.selectedSlots.map(s=>({time:`${fmtTime(s.startTime)} – ${fmtTime(s.endTime)}`,price:s.price,label:s.label}));
+  const gst=Math.round(t.total*0.15*100)/100;
+  return `<div>
+    <h2 class="font-display" style="font-size:24px;font-weight:700;color:#0a2416;margin:0 0 6px">Review & pay</h2>
+    <p style="color:#4a7c59;margin:0 0 22px">Secure payment powered by Stripe. This is a demo — no real card is charged.</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;align-items:start">
+      <div class="card" style="padding:22px">
+        <h3 class="font-display" style="font-weight:700;color:#0a2416;font-size:16px;margin:0 0 14px">Order summary</h3>
+        <div style="font-size:14px;color:#0a2416">
+          <div style="display:flex;justify-content:space-between;padding:6px 0"><span style="color:#4a7c59">Room</span><span style="font-weight:600">${esc(state.room.name)}</span></div>
+          <div style="display:flex;justify-content:space-between;padding:6px 0"><span style="color:#4a7c59">Venue</span><span style="font-weight:600">${esc(state.building.name)}</span></div>
+          <div style="display:flex;justify-content:space-between;padding:6px 0"><span style="color:#4a7c59">Date</span><span style="font-weight:600">${new Date(state.selectedDate+'T00:00:00').toLocaleDateString('en-NZ',{day:'numeric',month:'short',year:'numeric'})}</span></div>
+          <div style="display:flex;justify-content:space-between;padding:6px 0"><span style="color:#4a7c59">Time</span><span style="font-weight:600">${state.selectedSlots[0].startTime}–${state.selectedSlots[state.selectedSlots.length-1].endTime}</span></div>
+        </div>
+        <div style="border-top:1px solid #f0ebe0;margin:12px 0;padding-top:12px">
+          <div style="font-size:11px;font-weight:700;color:#4a7c59;text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px">Hourly breakdown</div>
+          ${bd.map(b=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:4px 0;font-size:13px"><span style="color:#0a2416">${b.time} ${b.label!=='standard'?`<span class="badge" style="${LABEL_BADGE[b.label]};font-size:9px;margin-left:4px">${b.label}</span>`:''}</span><span style="font-weight:600">$${b.price.toFixed(2)}</span></div>`).join('')}
+        </div>
+        <div style="border-top:1px solid #f0ebe0;padding-top:12px">
+          <div style="display:flex;justify-content:space-between;font-size:13px;color:#4a7c59;padding:3px 0"><span>Subtotal (excl. GST)</span><span>$${(t.total-gst).toFixed(2)}</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:13px;color:#4a7c59;padding:3px 0"><span>GST (15%)</span><span>$${gst.toFixed(2)}</span></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px"><span class="font-display" style="font-weight:700;font-size:16px;color:#0a2416">Total</span><span class="font-display" style="font-weight:700;font-size:24px;color:#0a2416">$${t.total.toFixed(2)} <span style="font-size:13px;color:#4a7c59">NZD</span></span></div>
+        </div>
+      </div>
+      <div class="card" style="padding:22px">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:16px"><span style="font-size:18px">🔒</span><h3 class="font-display" style="font-weight:700;color:#0a2416;font-size:16px;margin:0">Payment details</h3></div>
+        <label style="font-size:11px;font-weight:700;color:#4a7c59;text-transform:uppercase;letter-spacing:.06em">Card number</label>
+        <input value="4242 4242 4242 4242" readonly class="input-field" style="margin:6px 0 14px;font-family:'DM Mono',monospace">
+        <div style="display:flex;gap:12px">
+          <div style="flex:1"><label style="font-size:11px;font-weight:700;color:#4a7c59;text-transform:uppercase;letter-spacing:.06em">Expiry</label><input value="04 / 28" readonly class="input-field" style="margin-top:6px;font-family:'DM Mono',monospace"></div>
+          <div style="flex:1"><label style="font-size:11px;font-weight:700;color:#4a7c59;text-transform:uppercase;letter-spacing:.06em">CVC</label><input value="123" readonly class="input-field" style="margin-top:6px;font-family:'DM Mono',monospace"></div>
+        </div>
+        <div style="background:#f5f0e8;border-radius:10px;padding:12px;margin-top:16px;font-size:12px;color:#4a7c59;line-height:1.5">💡 Demo mode — Stripe test card pre-filled. Click pay to simulate a successful charge and generate your room access credentials.</div>
+        <button data-pay class="btn-primary" style="width:100%;margin-top:16px;padding:14px;font-size:15px">Pay $${t.total.toFixed(2)} NZD</button>
+        <div style="display:flex;align-items:center;justify-content:center;gap:6px;margin-top:12px;font-size:11px;color:rgba(74,124,89,.7)">Powered by <strong style="color:#635bff">Stripe</strong> · PCI DSS compliant</div>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* STEP 8 — Confirmed */
+function StepConfirmed(){
+  const r=state.result; const t=totals(); const d=state.details;
+  return `<div style="max-width:640px;margin:0 auto;text-align:center">
+    <div class="pop" style="width:92px;height:92px;background:#c8f5a0;border-radius:9999px;display:flex;align-items:center;justify-content:center;margin:0 auto 22px;font-size:44px;color:#0a2416">✓</div>
+    <div style="display:inline-flex;align-items:center;gap:8px;background:rgba(200,245,160,.18);color:#0a2416;border:1px solid rgba(200,245,160,.4);padding:6px 16px;border-radius:9999px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;margin-bottom:16px">🎉 Booking Confirmed</div>
+    <h2 class="font-display" style="font-size:clamp(28px,5vw,40px);font-weight:700;color:#0a2416;margin:0 0 8px">You're all booked, ${esc((d.userName||'there').split(' ')[0])}!</h2>
+    <p style="color:#4a7c59;font-size:17px;margin:0 0 4px">A confirmation email with your credentials has been sent to</p>
+    <p style="font-weight:600;color:#0a2416;margin:0 0 28px">${esc(d.userEmail||'you@email.co.nz')}</p>
+
+    <div class="card" style="padding:18px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;text-align:left">
+      <div><div style="font-size:11px;font-weight:700;color:rgba(74,124,89,.7);text-transform:uppercase;letter-spacing:.06em">Booking Reference</div>
+      <div class="font-mono" style="font-weight:700;color:#0a2416;font-size:20px;margin-top:2px">${r.ref}</div></div>
+      <button data-copy="${r.ref}" style="font-size:12px;color:#4a7c59;background:none;border:none;cursor:pointer;font-weight:500;padding:8px 14px;border-radius:9px" onmouseover="this.style.background='#f5f0e8'" onmouseout="this.style.background='none'">⧉ Copy</button>
+    </div>
+
+    <div style="background:#0a2416;border-radius:16px;padding:24px;margin-bottom:14px;text-align:left">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:18px"><span class="pulse-soft" style="width:8px;height:8px;border-radius:9999px;background:#c8f5a0"></span><span style="font-size:11px;font-weight:700;color:rgba(255,255,255,.5);text-transform:uppercase;letter-spacing:.12em">🔐 Room Access Credentials</span></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+        <div><div style="font-size:11px;color:rgba(255,255,255,.5);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px">Meeting Room ID</div><div class="font-mono" style="font-size:22px;font-weight:700;color:#c8f5a0">${r.roomId}</div></div>
+        <div><div style="font-size:11px;color:rgba(255,255,255,.5);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px">Door Passcode</div><div class="font-mono" style="font-size:22px;font-weight:700;color:#c8f5a0;letter-spacing:.12em">${r.passcode}</div></div>
+      </div>
+      <div style="font-size:12px;color:rgba(255,255,255,.4);margin-top:16px;border-top:1px solid rgba(255,255,255,.1);padding-top:12px">Enter this passcode on the keypad at the room door. Valid for your booked time only.</div>
+    </div>
+
+    <div class="card" style="padding:20px;text-align:left;margin-bottom:24px">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;font-size:14px">
+        <div><span style="color:#4a7c59">📍 Venue</span><div style="font-weight:600;color:#0a2416;margin-top:2px">${esc(state.room.name)}</div><div style="color:#4a7c59;font-size:13px">${esc(state.building.name)}, ${esc(state.region.name)}</div></div>
+        <div><span style="color:#4a7c59">🗓️ When</span><div style="font-weight:600;color:#0a2416;margin-top:2px">${new Date(state.selectedDate+'T00:00:00').toLocaleDateString('en-NZ',{weekday:'short',day:'numeric',month:'short'})}</div><div style="color:#4a7c59;font-size:13px">${state.selectedSlots[0].startTime}–${state.selectedSlots[state.selectedSlots.length-1].endTime} (${t.hours}h)</div></div>
+        <div><span style="color:#4a7c59">👥 Attendees</span><div style="font-weight:600;color:#0a2416;margin-top:2px">${esc(d.attendees||1)} people</div></div>
+        <div><span style="color:#4a7c59">💳 Paid</span><div class="font-display" style="font-weight:700;color:#0a2416;font-size:18px;margin-top:2px">$${t.total.toFixed(2)} NZD</div></div>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+      <button data-newbooking class="btn-primary" style="padding:13px 28px">Make another booking</button>
+      <button data-go="home" style="padding:13px 28px;border-radius:12px;border:1px solid #e8e0d0;background:#fff;color:#0a2416;font-weight:600;cursor:pointer">← Back to home</button>
+    </div>
+  </div>`;
+}
+</script>
+<script>
+/* ─────────────────────────── ADMIN ─────────────────────────── */
+function AdminLogin(){
+  return `<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0a2416;padding:20px;position:relative;overflow:hidden">
+    <div style="position:absolute;top:20%;right:10%;width:400px;height:400px;background:rgba(200,245,160,.05);border-radius:9999px;filter:blur(80px)"></div>
+    <div class="card" style="width:100%;max-width:400px;padding:34px;position:relative">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:24px">
+        <div style="width:38px;height:38px;background:#0a2416;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#c8f5a0;font-weight:800;font-size:14px">SB</div>
+        <div><div class="font-display" style="font-weight:700;color:#0a2416;font-size:16px">SpaceBook NZ</div><div style="font-size:10px;color:#4a7c59;text-transform:uppercase;letter-spacing:.16em">Admin Portal</div></div>
+      </div>
+      <h2 class="font-display" style="font-size:22px;font-weight:700;color:#0a2416;margin:0 0 4px">Welcome back</h2>
+      <p style="color:#4a7c59;font-size:14px;margin:0 0 20px">Sign in to manage bookings and spaces.</p>
+      <label style="font-size:11px;font-weight:700;color:#4a7c59;text-transform:uppercase;letter-spacing:.06em">Email</label>
+      <input id="adminEmail" value="admin@spacebook.nz" class="input-field" style="margin:6px 0 14px">
+      <label style="font-size:11px;font-weight:700;color:#4a7c59;text-transform:uppercase;letter-spacing:.06em">Password</label>
+      <input id="adminPass" type="password" value="SpaceBook2024!" class="input-field" style="margin:6px 0 4px">
+      <div style="background:#f5f0e8;border-radius:10px;padding:10px 12px;margin:14px 0;font-size:12px;color:#4a7c59">💡 Demo credentials are pre-filled — just click sign in.</div>
+      <button data-adminlogin class="btn-primary" style="width:100%;padding:13px;font-size:15px">Sign In →</button>
+      <button data-go="home" style="width:100%;margin-top:10px;background:none;border:none;color:#4a7c59;font-size:13px;cursor:pointer;font-weight:500">← Back to site</button>
+    </div>
+  </div>`;
+}
+
+function adminStats(){
+  const total=BOOKINGS.length;
+  const revenue=BOOKINGS.filter(b=>b.payStatus==='paid').reduce((s,b)=>s+b.total,0);
+  const confirmed=BOOKINGS.filter(b=>b.status==='confirmed').length;
+  const pending=BOOKINGS.filter(b=>b.status==='pending').length;
+  const todayStr=new Date().toISOString().slice(0,10);
+  const todayCount=BOOKINGS.filter(b=>b.date>=todayStr&&b.status!=='cancelled').length;
+  const avg= total? revenue/BOOKINGS.filter(b=>b.payStatus==='paid').length:0;
+  return { total, revenue, confirmed, pending, todayCount, avg };
+}
+
+function AdminShell(){
+  const tabs=[['dashboard','📊 Dashboard'],['bookings','🗓️ Bookings'],['spaces','🏢 Spaces'],['pricing','🏷️ Pricing']];
+  let content='';
+  if(state.adminTab==='dashboard') content=AdminDashboard();
+  if(state.adminTab==='bookings')  content=AdminBookings();
+  if(state.adminTab==='spaces')    content=AdminSpaces();
+  if(state.adminTab==='pricing')   content=AdminPricing();
+  return `<div style="min-height:100vh;background:#f5f0e8;display:flex">
+    <aside style="width:240px;background:#0a2416;display:flex;flex-direction:column;flex-shrink:0">
+      <div style="padding:20px;border-bottom:1px solid rgba(255,255,255,.1);display:flex;align-items:center;gap:10px">
+        <div style="width:34px;height:34px;background:#c8f5a0;border-radius:9px;display:flex;align-items:center;justify-content:center;color:#0a2416;font-weight:800;font-size:13px">SB</div>
+        <div><div class="font-display" style="font-weight:700;color:#fff;font-size:14px">SpaceBook NZ</div><div style="font-size:9px;color:rgba(255,255,255,.4);text-transform:uppercase;letter-spacing:.16em">Admin</div></div>
+      </div>
+      <nav style="flex:1;padding:16px;display:flex;flex-direction:column;gap:4px">
+        ${tabs.map(t=>`<button data-admintab="${t[0]}" style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:11px;font-size:14px;font-weight:500;cursor:pointer;border:none;text-align:left;font-family:inherit;${state.adminTab===t[0]?'background:#c8f5a0;color:#0a2416':'background:none;color:rgba(255,255,255,.6)'}">${t[1]}</button>`).join('')}
+      </nav>
+      <div style="padding:16px;border-top:1px solid rgba(255,255,255,.1)">
+        <button data-adminlogout style="width:100%;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:11px;font-size:14px;font-weight:500;color:rgba(255,255,255,.5);background:none;border:none;cursor:pointer;text-align:left;font-family:inherit">↩ Sign Out</button>
+      </div>
+    </aside>
+    <main style="flex:1;overflow-y:auto"><div style="padding:32px">${content}</div></main>
+  </div>`;
+}
+
+function AdminDashboard(){
+  const s=adminStats();
+  const cards=[
+    ['Total Bookings', s.total, '🗓️', '#0a2416'],
+    ['Revenue (paid)', '$'+s.revenue.toLocaleString('en-NZ',{minimumFractionDigits:2,maximumFractionDigits:2}), '💰', '#4a7c59'],
+    ['Upcoming', s.todayCount, '⏳', '#c9a84c'],
+    ['Avg booking', '$'+s.avg.toFixed(0), '📈', '#d4522a'],
+  ];
+  const recent=BOOKINGS.slice().sort((a,b)=>b.createdAt.localeCompare(a.createdAt)).slice(0,6);
+  // occupancy by region
+  const byRegion={};
+  BOOKINGS.forEach(b=>{ byRegion[b.regionName]=(byRegion[b.regionName]||0)+1; });
+  const regionRows=Object.entries(byRegion).sort((a,b)=>b[1]-a[1]);
+  const maxR=Math.max(...regionRows.map(r=>r[1]));
+  return `<div class="fade-up">
+    <h1 class="font-display" style="font-size:28px;font-weight:700;color:#0a2416;margin:0 0 4px">Dashboard</h1>
+    <p style="color:#4a7c59;margin:0 0 24px">Overview of bookings across all SpaceBook NZ venues.</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:28px">
+      ${cards.map(c=>`<div class="card" style="padding:20px">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start"><span style="font-size:11px;font-weight:700;color:#4a7c59;text-transform:uppercase;letter-spacing:.06em">${c[0]}</span><span style="font-size:20px">${c[2]}</span></div>
+        <div class="font-display" style="font-size:30px;font-weight:700;color:${c[3]};margin-top:8px">${c[1]}</div>
+      </div>`).join('')}
+    </div>
+    <div style="display:grid;grid-template-columns:1.4fr 1fr;gap:20px">
+      <div class="card" style="padding:22px">
+        <h3 class="font-display" style="font-weight:700;color:#0a2416;font-size:16px;margin:0 0 16px">Recent bookings</h3>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          ${recent.map(b=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:10px;border-radius:10px;background:#f5f0e8">
+            <div><div style="font-weight:600;color:#0a2416;font-size:14px">${esc(b.userName)}</div><div style="font-size:12px;color:#4a7c59">${esc(b.roomName)} · ${b.date}</div></div>
+            <div style="text-align:right"><div class="font-display" style="font-weight:700;color:#0a2416">$${b.total.toFixed(0)}</div><span class="badge" style="${STATUS_BADGE[b.status]};font-size:10px">${b.status}</span></div>
+          </div>`).join('')}
+        </div>
+      </div>
+      <div class="card" style="padding:22px">
+        <h3 class="font-display" style="font-weight:700;color:#0a2416;font-size:16px;margin:0 0 16px">Bookings by region</h3>
+        <div style="display:flex;flex-direction:column;gap:12px">
+          ${regionRows.map(r=>`<div><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px"><span style="color:#0a2416;font-weight:500">${esc(r[0])}</span><span style="color:#4a7c59">${r[1]}</span></div><div style="height:8px;background:#f0ebe0;border-radius:9999px;overflow:hidden"><div style="height:100%;width:${(r[1]/maxR*100).toFixed(0)}%;background:linear-gradient(90deg,#6ea87d,#0a2416);border-radius:9999px"></div></div></div>`).join('')}
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function AdminBookings(){
+  let list=BOOKINGS.slice().sort((a,b)=>b.date.localeCompare(a.date));
+  if(state.adminFilter!=='all') list=list.filter(b=>b.status===state.adminFilter);
+  const q=state.adminSearch.toLowerCase();
+  if(q) list=list.filter(b=>(b.userName+b.ref+b.roomName+b.userEmail+b.company).toLowerCase().includes(q));
+  const filters=['all','confirmed','pending','completed','cancelled'];
+  return `<div class="fade-up">
+    <h1 class="font-display" style="font-size:28px;font-weight:700;color:#0a2416;margin:0 0 4px">Bookings</h1>
+    <p style="color:#4a7c59;margin:0 0 20px">${list.length} of ${BOOKINGS.length} bookings shown.</p>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:18px">
+      <input data-adminsearch value="${esc(state.adminSearch)}" placeholder="🔍 Search name, ref, room…" class="input-field" style="max-width:300px;background:#fff">
+      <div style="display:flex;gap:6px;flex-wrap:wrap">${filters.map(f=>`<button data-adminfilter="${f}" style="font-size:12px;padding:7px 14px;border-radius:9999px;cursor:pointer;font-weight:600;text-transform:capitalize;border:1px solid ${state.adminFilter===f?'#0a2416':'#e8e0d0'};background:${state.adminFilter===f?'#0a2416':'#fff'};color:${state.adminFilter===f?'#c8f5a0':'#4a7c59'}">${f}</button>`).join('')}</div>
+    </div>
+    <div class="card" style="padding:0;overflow:hidden">
+      <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:13px">
+        <thead><tr style="background:#f5f0e8;text-align:left;color:#4a7c59;text-transform:uppercase;font-size:10px;letter-spacing:.06em">
+          ${['Reference','Customer','Room / Venue','Date & Time','Total','Status','Payment'].map(h=>`<th style="padding:12px 14px;font-weight:700">${h}</th>`).join('')}
+        </tr></thead>
+        <tbody>
+          ${list.map(b=>`<tr style="border-top:1px solid #f0ebe0">
+            <td style="padding:12px 14px"><span class="font-mono" style="font-weight:600;color:#0a2416">${b.ref}</span></td>
+            <td style="padding:12px 14px"><div style="font-weight:600;color:#0a2416">${esc(b.userName)}</div><div style="color:#4a7c59;font-size:11px">${esc(b.company!=='—'?b.company:b.userEmail)}</div></td>
+            <td style="padding:12px 14px"><div style="color:#0a2416">${esc(b.roomName)}</div><div style="color:#4a7c59;font-size:11px">${esc(b.buildingName)}, ${esc(b.regionName)}</div></td>
+            <td style="padding:12px 14px"><div style="color:#0a2416">${b.date}</div><div style="color:#4a7c59;font-size:11px">${b.start}–${b.end} · ${b.attendees}👥</div></td>
+            <td style="padding:12px 14px"><span class="font-display" style="font-weight:700;color:#0a2416">$${b.total.toFixed(0)}</span></td>
+            <td style="padding:12px 14px"><span class="badge" style="${STATUS_BADGE[b.status]};text-transform:capitalize">${b.status}</span></td>
+            <td style="padding:12px 14px"><span class="badge" style="${PAY_BADGE[b.payStatus]};text-transform:capitalize">${b.payStatus}</span></td>
+          </tr>`).join('')}
+          ${list.length===0?`<tr><td colspan="7" style="padding:32px;text-align:center;color:#4a7c59">No bookings match.</td></tr>`:''}
+        </tbody>
+      </table></div>
+    </div>
+  </div>`;
+}
+
+function AdminSpaces(){
+  return `<div class="fade-up">
+    <h1 class="font-display" style="font-size:28px;font-weight:700;color:#0a2416;margin:0 0 4px">Spaces</h1>
+    <p style="color:#4a7c59;margin:0 0 20px">${ROOMS.length} rooms across ${BUILDINGS.length} buildings in ${new Set(BUILDINGS.map(b=>b.regionId)).size} regions.</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px">
+      ${ROOMS.map(r=>{const b=BUILDINGS.find(x=>x.id===r.buildingId);const reg=REGIONS.find(x=>x.id===b.regionId);return `
+        <div class="card" style="padding:18px">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start">
+            <div><h3 class="font-display" style="font-weight:700;color:#0a2416;font-size:16px;margin:0">${esc(r.name)}</h3>
+            <div style="font-size:12px;color:#4a7c59;margin-top:2px">${esc(b.name)} · ${esc(reg.name)}</div></div>
+            ${r.featured?'<span style="font-size:10px;background:#c8f5a0;color:#0a2416;padding:2px 8px;border-radius:9999px;font-weight:700">★</span>':''}
+          </div>
+          <div style="display:flex;gap:12px;font-size:12px;color:#0a2416;margin:12px 0">
+            <span>👥 ${r.capacity}</span><span>📐 ${r.areaSqm}m²</span><span style="text-transform:capitalize">🏷️ ${r.roomType}</span><span style="color:#c9a84c">★ ${r.rating}</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid #f0ebe0;padding-top:12px">
+            <div><span class="font-display" style="font-weight:700;color:#0a2416;font-size:18px">$${r.pricePerHour}</span><span style="font-size:12px;color:#4a7c59">/hr</span></div>
+            <span style="font-size:11px;background:#dcfce7;color:#16a34a;padding:3px 10px;border-radius:9999px;font-weight:600">Active</span>
+          </div>
+        </div>`;}).join('')}
+    </div>
+  </div>`;
+}
+
+function AdminPricing(){
+  return `<div class="fade-up">
+    <h1 class="font-display" style="font-size:28px;font-weight:700;color:#0a2416;margin:0 0 4px">Pricing Rules</h1>
+    <p style="color:#4a7c59;margin:0 0 20px">Dynamic multipliers applied per time slot across all rooms.</p>
+    <div class="card" style="padding:0;overflow:hidden">
+      <table style="width:100%;border-collapse:collapse;font-size:14px">
+        <thead><tr style="background:#f5f0e8;text-align:left;color:#4a7c59;text-transform:uppercase;font-size:10px;letter-spacing:.06em">
+          ${['Rule','Type','Days','Time window','Multiplier','Label'].map(h=>`<th style="padding:14px">${h}</th>`).join('')}
+        </tr></thead>
+        <tbody>${PRICING_RULES.map(r=>{const dn=r.days.map(d=>DOW[d]).join(', ');return `<tr style="border-top:1px solid #f0ebe0">
+          <td style="padding:14px;font-weight:600;color:#0a2416">${r.ruleName}</td>
+          <td style="padding:14px;color:#4a7c59;text-transform:capitalize">${r.ruleType.replace('_',' ')}</td>
+          <td style="padding:14px;color:#0a2416">${dn}</td>
+          <td style="padding:14px;color:#0a2416" class="font-mono">${r.from} – ${r.to}</td>
+          <td style="padding:14px"><span class="font-display" style="font-weight:700;color:${r.mult>=1?'#d4522a':'#4a7c59'}">${r.mult.toFixed(2)}×</span></td>
+          <td style="padding:14px"><span class="badge" style="background:${r.color}22;color:${r.color}">${r.label}</span></td>
+        </tr>`;}).join('')}</tbody>
+      </table>
+    </div>
+    <div class="card" style="padding:20px;margin-top:20px;background:#0a2416">
+      <h3 class="font-display" style="font-weight:700;color:#fff;font-size:15px;margin:0 0 8px">How pricing works</h3>
+      <p style="color:rgba(255,255,255,.6);font-size:13px;line-height:1.6;margin:0">Each 1-hour slot starts at the room's base rate. The engine checks every active rule whose day-of-week and time window match the slot, then applies the highest matching multiplier. Peak rules raise the price; off-peak, early-bird and weekend rules discount it.</p>
+    </div>
+  </div>`;
+}
+</script>
+<script>
+/* ─────────────────────────── EVENT BINDING ─────────────────────────── */
+function resetWizard(){
+  state.step=1; state.spaceType=null; state.region=null; state.building=null; state.room=null;
+  state.filters={ capacity:'', amenities:[], maxPrice:'' };
+  state.calMonth=new Date(); state.selectedDate=null; state.slots=[]; state.selectedSlots=[];
+  state.details={ userName:'', userEmail:'', userPhone:'', company:'', attendees:1, notes:'' };
+  state.result=null;
+}
+
+function toggleSlot(startTime){
+  const all=buildSlots(state.room, state.selectedDate);
+  const slot=all.find(s=>s.startTime===startTime); if(!slot||!slot.available) return;
+  let sel=state.selectedSlots.slice();
+  const exists=sel.find(s=>s.startTime===startTime);
+  if(exists) sel=sel.filter(s=>s.startTime!==startTime);
+  else sel=[...sel,slot].sort((a,b)=>a.startTime.localeCompare(b.startTime));
+  // enforce contiguous
+  if(sel.length>1){
+    const mins=sel.map(s=>timeToMins(s.startTime));
+    const contig=mins.every((t,i)=>i===0||t-mins[i-1]===60);
+    if(!contig){ sel=[slot]; toast('Slots must be consecutive'); }
+  }
+  state.selectedSlots=sel;
+}
+
+function bind(){
+  // restore focus for admin search
+  if(_focusSel){
+    const el=app.querySelector(_focusSel);
+    if(el){ el.focus(); const v=el.value; el.value=''; el.value=v; }
+    _focusSel=null;
+  }
+}
+let _focusSel=null;
+
+document.addEventListener('click', e=>{
+  const t=e.target.closest('[data-go],[data-book],[data-scroll],[data-spacetype],[data-region],[data-prev],[data-next],[data-pickspace],[data-pickregion],[data-pickbuilding],[data-pickroom],[data-amenity],[data-clearfilters],[data-calmonth],[data-pickdate],[data-slot],[data-clearslots],[data-pay],[data-copy],[data-newbooking],[data-adminlogin],[data-adminlogout],[data-admintab],[data-adminfilter]');
+  if(!t) return;
+
+  if(t.dataset.go!==undefined){ go(t.dataset.go); return; }
+  if(t.dataset.book!==undefined){ resetWizard(); go('book'); return; }
+  if(t.dataset.scroll){ document.getElementById(t.dataset.scroll)?.scrollIntoView({behavior:'smooth'}); return; }
+
+  // home entry points
+  if(t.dataset.spacetype){ resetWizard(); state.spaceType=t.dataset.spacetype; state.step=2; go('book'); return; }
+  if(t.dataset.region && state.view==='home'){ resetWizard(); state.region=REGIONS.find(r=>r.id==t.dataset.region); state.step=3; go('book'); return; }
+
+  // wizard nav
+  if(t.dataset.prev!==undefined){ state.step=Math.max(1,state.step-1); render(); return; }
+  if(t.dataset.next!==undefined){
+    if(state.step===6){
+      if(!state.details.userName.trim()||!state.details.userEmail.trim()){ toast('Please add your name and email'); return; }
+    }
+    state.step=Math.min(8,state.step+1); render(); return;
+  }
+  if(t.dataset.pickspace){ state.spaceType=t.dataset.pickspace; state.step=2; render(); return; }
+  if(t.dataset.pickregion){ state.region=REGIONS.find(r=>r.id==t.dataset.pickregion); state.building=null; state.room=null; state.step=3; render(); return; }
+  if(t.dataset.pickbuilding){ state.building=BUILDINGS.find(b=>b.id==t.dataset.pickbuilding); state.room=null; state.step=4; render(); return; }
+  if(t.dataset.pickroom){ state.room=ROOMS.find(r=>r.id==t.dataset.pickroom); state.selectedDate=null; state.selectedSlots=[]; state.step=5; render(); return; }
+
+  // filters
+  if(t.dataset.amenity){ const a=t.dataset.amenity; const arr=state.filters.amenities; state.filters.amenities=arr.includes(a)?arr.filter(x=>x!==a):[...arr,a]; render(); return; }
+  if(t.dataset.clearfilters!==undefined){ state.filters={capacity:'',amenities:[],maxPrice:''}; render(); return; }
+
+  // calendar
+  if(t.dataset.calmonth){ const dir=Number(t.dataset.calmonth); state.calMonth=new Date(state.calMonth.getFullYear(),state.calMonth.getMonth()+dir,1); render(); return; }
+  if(t.dataset.pickdate){ state.selectedDate=t.dataset.pickdate; state.selectedSlots=[]; render(); return; }
+  if(t.dataset.slot){ toggleSlot(t.dataset.slot); render(); return; }
+  if(t.dataset.clearslots!==undefined){ state.selectedSlots=[]; render(); return; }
+
+  // payment
+  if(t.dataset.pay!==undefined){
+    const tt=totals();
+    const result={ ref:genRef(), roomId:genRoomId(), passcode:genPass() };
+    state.result=result;
+    // push to admin bookings
+    BOOKINGS.unshift({
+      id:BOOKINGS.length+1, ref:result.ref, userName:state.details.userName||'Guest',
+      userEmail:state.details.userEmail||'guest@email.co.nz', company:state.details.company||'—',
+      roomName:state.room.name, buildingName:state.building.name, regionName:state.region.name,
+      date:state.selectedDate, start:state.selectedSlots[0].startTime, end:state.selectedSlots[state.selectedSlots.length-1].endTime,
+      hours:tt.hours, attendees:Number(state.details.attendees)||1, total:tt.total, status:'confirmed', payStatus:'paid',
+      createdAt:new Date().toISOString().slice(0,10),
+    });
+    const btn=t; btn.disabled=true; btn.textContent='Processing payment…';
+    setTimeout(()=>{ state.step=8; toast('Payment successful 🎉'); render(); }, 900);
+    return;
+  }
+  if(t.dataset.copy){ navigator.clipboard?.writeText(t.dataset.copy).catch(()=>{}); toast('Copied!'); return; }
+  if(t.dataset.newbooking!==undefined){ resetWizard(); go('book'); return; }
+
+  // admin
+  if(t.dataset.adminlogin!==undefined){ state.adminAuthed=true; state.adminTab='dashboard'; go('admin'); toast('Welcome back, Admin'); return; }
+  if(t.dataset.adminlogout!==undefined){ state.adminAuthed=false; go('home'); return; }
+  if(t.dataset.admintab){ state.adminTab=t.dataset.admintab; state.adminSearch=''; render(); return; }
+  if(t.dataset.adminfilter){ state.adminFilter=t.dataset.adminfilter; render(); return; }
+});
+
+// inputs: details (no re-render), filters (change → re-render), admin search (input → re-render+focus)
+document.addEventListener('input', e=>{
+  const el=e.target;
+  if(el.dataset.detail!==undefined){ state.details[el.dataset.detail]=el.value; return; }
+  if(el.dataset.adminsearch!==undefined){ state.adminSearch=el.value; _focusSel='[data-adminsearch]'; render(); return; }
+});
+document.addEventListener('change', e=>{
+  const el=e.target;
+  if(el.dataset.filter!==undefined){ state.filters[el.dataset.filter]=el.value; render(); return; }
+});
+
+/* ─────────────────────────── INIT ─────────────────────────── */
+render();
+</script>
+</body>
+</html>
